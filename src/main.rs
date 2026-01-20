@@ -1,7 +1,5 @@
 use std::fs::File;
 use std::io::Read;
-use std::thread;
-use std::time::Duration;
 
 // The standard CHIP-8 Fontset
 const FONTSET: [u8; 80] = [
@@ -193,4 +191,33 @@ fn main() {
 
     cpu.render(); // 
     println!("Successfully drew a font character from virtual memory!");
+}
+
+# [cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_id_vx_byte() {
+        let mut cpu = Cpu::new();
+        cpu.execute(0x6055);
+        assert_eq!(cpu.registers[0], 0x55);
+    }
+
+    #[test]
+    fn test_add_vx_vy_with_carry() {
+        let mut cpu = Cpu::new();
+        cpu.registers[0] = 0xFE;
+        cpu.registers[1] = 0x03;
+
+        cpu.execute(0x8014);
+        assert_eq!(cpu.registers[0], 0x01);
+        assert_eq!(cpu.registers[0xF], 1);
+    }
+    #[test]
+    fn test_jmp_nnn() {
+        let mut cpu = Cpu::new();
+        cpu.execute(0x1ABC);
+        assert_eq!(cpu.pc, 0x0ABC);
+    }
 }
