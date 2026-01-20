@@ -1,48 +1,38 @@
-#Pure Rust CHIP-8 Emulator
+# Pure Rust CHIP-8 Emulator
+---
 
-A high-performance CHIP-8 interpreter built from scratch in Rust. This implementation avoids high-level graphics libraries to remain platform-agnostic and dependency-light, utilizing a terminal-based renderer.
+A hardware-accurate CHIP-8 interpreter built without high-level graphics dependencies. Designed for platform-independent execution and low-level systems education.
 
-##Technical Architecture
 
-The core is designed around the standard Fetch-Decode-Execute cycle, simulating the original 1970s hardware constraints.
-Specifications
 
-    Memory: 4096 bytes of addressable RAM.
+## 01. Technical Specifications
+---
+### Central Processing Unit
+* **Cycle Rate**: Variable (default 600Hz instruction execution).
+* **Instruction Set**: Full support for standard CHIP-8 opcodes.
+* **Registers**: 16 x 8-bit general purpose registers + 16-bit Index Register ($I$).
 
-    Registers: 16 general-purpose 8-bit registers (V0 through VF).
+### Memory Map
+* **0x000 - 0x1FF**: System Reserved (Fontset Storage).
+* **0x200 - 0xFFF**: Program ROM and Work RAM.
 
-    Stack: 16-level deep internal stack for subroutine return addresses.
+## 02. Execution Pipeline
+---
+### Fetch
+Instructions are fetched as 16-bit Big-Endian words. The Program Counter ($PC$) increments by 2 per cycle.
 
-    Timers: 60Hz Delay and Sound timers implemented with precise thread sleeping.
+### Decode/Execute
+Utilizes Rust's pattern matching for efficient opcode decoding. Arithmetic operations utilize `overflowing_add` and `overflowing_sub` to manage the $VF$ carry/borrow flag.
 
-    Graphics: 64x32 monochrome display buffer using XOR-based sprite rendering.
+### Visuals
+XOR-based sprite rendering outputting to a 64x32 monochrome buffer. The renderer targets the host terminal via ANSI escape sequences.
 
-###Implementation Details
+## 03. Development & Usage
+---
+### Requirements
+* Rust 1.70+
+* Terminal with Unicode support (for `█` character rendering)
 
-    Big-Endian Opcode Fetching: Instructions are fetched as 16-bit words by joining two 8-bit memory locations.
-
-    ALU Logic: Full support for arithmetic operations, including bitwise shifts and overflow-detection (carry flag) using Rust's overflowing_add.
-
-    Subroutines: Recursive function support via stack pointer (SP) management.
-
-    Terminal Frontend: Custom renderer using ANSI escape codes to clear the screen and draw the frame buffer with Unicode blocks.
-
-####Usage
-Prerequisites
-
-    Rust toolchain (Stable)
-
-    Any terminal with Unicode support
-
-Build and Run
-Bash
-
+### Build
+```bash
 cargo build --release
-cargo run
-
-Loading ROMs
-
-To load a specific binary, point the load_rom method to your .ch8 file path in main.rs.
-Rust
-
-cpu.load_rom("path/to/rom.ch8");
